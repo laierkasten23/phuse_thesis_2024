@@ -191,7 +191,7 @@ def generate_overlays_from_raw(dataset_name_or_id: Union[int, str], output_folde
                                num_processes: int = 8, channel_idx: int = 0, overlay_intensity: float = 0.6):
     dataset_name = maybe_convert_to_dataset_name(dataset_name_or_id)
     folder = join(nnUNet_raw, dataset_name)
-    dataset_json = load_json(join(folder, 'dataset.json'))
+    dataset_json = load_json(join(folder, 'dataset_2.json'))
     dataset = get_filenames_of_train_images_and_targets(folder, dataset_json)
 
     image_files = [v['images'][channel_idx] for v in dataset.values()]

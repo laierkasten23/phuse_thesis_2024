@@ -13,7 +13,7 @@ def generate_dataset_json(output_folder: str,
                           description: str = None,
                           overwrite_image_reader_writer: str = None, **kwargs):
     """
-    Generates a dataset.json file in the output folder
+    Generates a dataset_2.json file in the output folder
 
     channel_names:
         Channel names must map the index to the name of the channel, example:
@@ -52,7 +52,7 @@ def generate_dataset_json(output_folder: str,
     overwrite_image_reader_writer: If you need a special IO class for your dataset you can derive it from
     BaseReaderWriter, place it into nnunet.imageio and reference it here by name
 
-    kwargs: whatever you put here will be placed in the dataset.json as well
+    kwargs: whatever you put here will be placed in the dataset_2.json as well
 
     """
     has_regions: bool = any([isinstance(i, (tuple, list)) and len(i) > 1 for i in labels.values()])
@@ -100,4 +100,4 @@ def generate_dataset_json(output_folder: str,
 
     dataset_json.update(kwargs)
 
-    save_json(dataset_json, join(output_folder, 'dataset.json'), sort_keys=False)
+    save_json(dataset_json, join(output_folder, 'dataset_2.json'), sort_keys=False)

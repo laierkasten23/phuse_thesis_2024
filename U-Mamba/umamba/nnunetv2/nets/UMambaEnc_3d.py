@@ -4,6 +4,9 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from typing import Union, Type, List, Tuple
+import torchsort
+import torch.nn.functional as F
+import time
 
 from dynamic_network_architectures.building_blocks.helper import get_matching_convtransp
 
@@ -53,138 +56,80 @@ class MambaLayer(nn.Module):
         )
         self.channel_token = channel_token ## whether to use channel as tokens
 
-    ''' THIS IS THE OLD METHOD!! uncomment for original version
-    # * IT USES THIS METHOD TO FORWARD THE INPUT
-    def forward_patch_token(self, x):
+    @staticmethod
+    def soft_sort_by_index_1d(x: torch.Tensor, x_sort_index: torch.Tensor, temperature: float = 0.1):
+        B, N = x.shape
+        target = torch.arange(N, device=x.device, dtype=x.dtype).view(1, 1, N)  # (1, 1, N)
+        r_i = x_sort_index.unsqueeze(2)  # (B, N, 1)
+        P = torch.exp(-((r_i - target) ** 2) / temperature)  # (B, N, N)
+        P_sum = P.sum(dim=-1, keepdim=True)
+        P = P / (P_sum+1e-8)  # normalize rows
+        mask = (P_sum.squeeze(-1) <= 1e-8)
+        eye = torch.eye(N, device=x.device, dtype=x.dtype).unsqueeze(0).expand(B, -1, -1)  # (B, N, N)
+        P = torch.where(mask.unsqueeze(-1), eye, P)
+        return P
+
+    def soft_rank(self, x, tau=1.0):
+        # B, N = x.shape
+        x_exp = x.unsqueeze(-1)  # (B, N, 1)
+        x_diff = x_exp - x_exp.transpose(1, 2)  # (B, N, N)
+        # Pairwise comparison matrix: sigmoid(x_j - x_i)
+        P = torch.sigmoid(x_diff / tau)  # (B, N, N)
+        # Sum over comparisons -> soft ranks in [0, N-1]
+        soft_rank = P.sum(dim=-1)-0.5  # (B, N)
+        return soft_rank
+
+    def chunk_and_sort(self, x, chunk_size):
+        B, D1, D2, D3 = x.shape
+        C1, C2, C3 = chunk_size
+        assert D1 % C1 == 0 and D2 % C2 == 0 and D3 % C3 == 0
+        n1, n2, n3 = D1 // C1, D2 // C2, D3 // C3
+        x_blocks = x.view(B, n1, C1, n2, C2, n3, C3).permute(0, 1, 3, 5, 2, 4, 6).contiguous()
+        x_flat = x_blocks.view(B * n1 * n2 * n3, -1)  # shape: (B, n1, n2, n3, 512)
+        ranked_flat = self.soft_rank(x_flat)
+        soft_perm = self.soft_sort_by_index_1d(x_flat, ranked_flat)
+        return soft_perm.view(B, n1 * n2 * n3, C1 * C2 * C3, C1 * C2 * C3)
+
+    def forward_patch_token(self, x, path = None):
         B, d_model = x.shape[:2] # d_model is 1 initially
         assert d_model == self.dim
         n_tokens = x.shape[2:].numel() # n_tokens is 240*240*180
         img_dims = x.shape[2:] # img_dims (240, 240, 180)
-        # * reshape starts from z to flatten the image, BUT we want to change scan paths
-        #x = x.permute(0, 1, -1, -2, -3) # ! WITHOUT IT x IS (240,240,180)=(z,y,x) -> for geometrical bias we want (180,240,240)=(x,y,z)
-        x_flat = x.reshape(B, d_model, n_tokens).transpose(-1, -2) # (B, 1, 240*240*180) -> (B, 240*240*180, 1)
-        x_norm = self.norm(x_flat)
-        x_mamba = self.mamba(x_norm)
-        out = x_mamba.transpose(-1, -2).reshape(B, d_model, *img_dims)
-        # * out IS STILL 3D TENSOR
+        x_flat = x.reshape(B, d_model, n_tokens).transpose(1, 2)  # (B, N, d_model)
 
-        return out
-    '''
-    
-    # * IT USES THIS METHOD TO FORWARD THE INPUT
-    # ! original version
-    '''
-    def forward_patch_token(self, x):
-        xy_scan = False
-        x_scan = False
-        y_scan = True
-        z_scan = False
-        
-        B, d_model = x.shape[:2] # d_model is 1 initially
-        assert d_model == self.dim
-        n_tokens = x.shape[2:].numel() # n_tokens is 240*240*180
-        img_dims = x.shape[2:] # img_dims (240, 240, 180)
-        
-        if x_scan: 
-            x_flat = x.reshape(B, d_model, n_tokens).transpose(-1, -2) # (B, 1, 240*240*180) -> (B, 240*240*180, 1)
-            x_norm = self.norm(x_flat)
-            x_mamba = self.mamba(x_norm)
-            out = x_mamba.transpose(-1, -2).reshape(B, d_model, *img_dims)
-            
-        if y_scan: 
-            # * reshape starts from z to flatten the image, BUT we want to change scan paths
-            x = x.permute(0, 1, 2, -1, -2) # ! permute to y direction from (z, y, x) to (z, x, y)
-            x_flat = x.reshape(B, d_model, n_tokens).transpose(-1, -2) # (B, 1, 180*240*240 (if permuted)) -> (B, 180*240*240 if permuted, 1)
-            x_norm = self.norm(x_flat)
-            x_mamba = self.mamba(x_norm)
-            img_dims = [img_dims[0], img_dims[2], img_dims[1]]
-            out = x_mamba.transpose(-1, -2).reshape(B, d_model, *img_dims)
-            out = out.permute(0, 1, 2, -1, -2)# ! ADDED for y direction 
-            return out
-        
-        if z_scan: 
-            # * reshape starts from z to flatten the image, BUT we want to change scan paths
-        240,240,180)=(z,y,x) -> for geometrical bias we want (180,240,240)=(x,y,z)
-            x_flat = x.reshape(B, d_model, n_tokens).transpose(-1, -2) # (B, 1, 180*240*240 (if permuted)) -> (B, 180*240*240 if permuted, 1)
-            x_norm = self.norm(x_flat)
-            x_mamba = self.mamba(x_norm)
-            img_dims = img_dims[::-1] # (180, 240, 240) # ! ADDED
-            out = x_mamba.transpose(-1, -2).reshape(B, d_model, *img_dims)
-            out = out.permute(0, 1, -1, -2, -3) # ! ADDED
-            return out
-        
-        if xy_scan:
-            # ** Step 1: Permute to prioritize X over (Y, Z) **
-            x = x.permute(0, 1, 4, 3, 2)  # Now (B, d_model, X, Y, Z)
+        if path is not None:
+            B, D1, D2, D3 = path.squeeze(1).shape
+            gcd = math.gcd(*[D1, D2, D3])
+            if gcd > 2 and gcd % 2 == 0:
+                gcd = 2
+            chunk_size = (gcd, gcd, gcd)
+            path_perm = self.chunk_and_sort(path.squeeze(1), chunk_size=chunk_size)  # (B, blocks, N_c, N_c)
+            n1, n2, n3 = D1 // gcd, D2 // gcd, D3 // gcd
+            x_chunks = x_flat.view(B, n1, gcd, n2, gcd, n3, gcd, d_model).permute(0, 1, 3, 5, 2, 4, 6, 7).contiguous()
+            x_chunks = x_chunks.view(B, n1 * n2 * n3, -1, d_model) 
 
-        return out
-    ''' 
-    
-    def forward_patch_token(self, x):
-        # ! for diagonal scan path in yx plane!
-        #print("ENTERING IN FORWARD UMambaEnc!!")
-        B, d_model = x.shape[:2]  # d_model is 1 initially
-        assert d_model == self.dim
-        img_dims = x.shape[2:]  # img_dims = (Z, Y, X) = (240, 240, 180)
+            B, n_blocks, Nc, d_model = x_chunks.shape
+            x_chunks_reshaped = x_chunks.reshape(B * n_blocks, Nc, d_model)        # (B * n_blocks, Nc, d_model)
+            path_perm_reshaped = path_perm.reshape(B * n_blocks, Nc, Nc)           # (B * n_blocks, Nc, Nc)
+            sorted_chunks = torch.bmm(path_perm_reshaped.float(), x_chunks_reshaped.float())  # (B * n_blocks, Nc, d_model)
+            x_flat = sorted_chunks.view(B, n1, n2, n3, gcd, gcd, gcd, d_model).permute(0, 1, 4, 2, 5, 3, 6, 7).reshape(B, n_tokens, d_model)
 
-        # ** Step 1: Permute to prioritize X over (Y, Z) **
-        x = x.permute(0, 1, 4, 3, 2)  # Now (B, d_model, X, Y, Z)
-
-        # ** Step 2: Apply diagonal scan order in (Y, Z) for each X **
-        X, Y, Z = img_dims[2], img_dims[1], img_dims[0]  # Extract dimensions
-
-        # Create sorting indices for diagonal traversal in (Y, Z)
-        z_coords, y_coords = torch.meshgrid(
-            torch.arange(Z, device=x.device), torch.arange(Y, device=x.device), indexing='ij'
-        )
-        diag_order = torch.argsort((z_coords + y_coords).flatten())  # Sort by diagonal sum
-
-        # Reshape and apply diagonal ordering within each X slice
-        x_flat = x.reshape(B, d_model, X, Y * Z)  # Flatten (Y, Z)
-        x_flat = x_flat[:, :, :, diag_order]  # Apply diagonal scan order
-
-        # ** Step 3: Flatten and process with Mamba **
-        x_flat = x_flat.reshape(B, d_model, X * Y * Z).transpose(-1, -2)  # Final flattening
         x_norm = self.norm(x_flat)
         x_mamba = self.mamba(x_norm)
 
-        # ** Step 4: Restore original image dimensions and ordering **
-        out = x_mamba.transpose(-1, -2).reshape(B, d_model, X, Y, Z)  # Reshape back
-        out = out.permute(0, 1, 4, 3, 2)  # Convert back to (B, d_model, Z, Y, X)
+        if path is not None:
+            # Invert permutation using transpose
+            x_mamba_chunks = x_mamba.view(B, n1, gcd, n2, gcd, n3, gcd, d_model).permute(0, 1, 3, 5, 2, 4, 6, 7).contiguous()
+            x_mamba_chunks = x_mamba_chunks.view(B, n1 * n2 * n3, -1, d_model)  # shape: (B, n1, n2, n3, 512)
+            B, n_blocks, Nc, d_model = x_mamba_chunks.shape
+            x_chunks_mamba_reshaped = x_mamba_chunks.reshape(B * n_blocks, Nc, d_model)        # (B * n_blocks, Nc, d_model)
+            sorted_mamba_chunks = torch.bmm(path_perm_reshaped.float().permute(0, 2, 1), x_chunks_mamba_reshaped.float())  # (B * n_blocks, Nc, d_model)
+            sorted_mamba_chunks = sorted_mamba_chunks.view(B, n_blocks, Nc, d_model)
+            x_mamba_flat = sorted_mamba_chunks.view(B, n1, n2, n3, gcd, gcd, gcd, d_model).permute(0, 1, 4, 2, 5, 3, 6, 7).reshape(B, n_tokens, d_model)
 
+        out = x_mamba_flat.transpose(1, 2).reshape(B, d_model, *img_dims)
         return out
 
-    '''
-    def forward_channel_token(self, x):
-        # ! for diagonal scan path in yx plane! 
-        #print("forward_channel_token- UMamba Enc")
-        B, n_tokens = x.shape[:2]
-        d_model = x.shape[2:].numel()
-        assert d_model == self.dim, f"d_model: {d_model}, self.dim: {self.dim}"
-        img_dims = x.shape[2:]
-
-        # ** Apply diagonal scan before flattening **
-        X, Y, Z = img_dims[2], img_dims[1], img_dims[0]  # Extract dimensions
-        z_coords, y_coords = torch.meshgrid(
-            torch.arange(Z, device=x.device), torch.arange(Y, device=x.device), indexing='ij'
-        )
-        diag_order = torch.argsort((z_coords + y_coords).flatten())  # Sort by diagonal sum
-
-        x_flat = x.reshape(B, n_tokens, X, Y * Z)  # Flatten (Y, Z)
-        x_flat = x_flat[:, :, :, diag_order]  # Apply diagonal scan order
-        x_flat = x_flat.reshape(B, n_tokens, d_model)  # Final flattening
-
-        assert x_flat.shape[2] == d_model, f"x_flat.shape[2]: {x_flat.shape[2]}, d_model: {d_model}"
-        
-        x_norm = self.norm(x_flat)
-        x_mamba = self.mamba(x_norm)
-        out = x_mamba.reshape(B, n_tokens, *img_dims)
-
-        return out
-
-    # * It USES THIS METHOD IN THE BOTTLENECK!
-    # ! original version
-    '''
     def forward_channel_token(self, x):
         B, n_tokens = x.shape[:2]
         d_model = x.shape[2:].numel()
@@ -200,15 +145,44 @@ class MambaLayer(nn.Module):
      
     
     @autocast(enabled=False)
-    def forward(self, x):
+    def forward(self, x, path = None):
         if x.dtype == torch.float16 or x.dtype == torch.bfloat16:
             x = x.type(torch.float32)
         
         if self.channel_token:
             out = self.forward_channel_token(x)
         else:
-            out = self.forward_patch_token(x)
+            out = self.forward_patch_token(x, path)
 
+        return out
+
+class PathLayer(nn.Module):
+    def __init__(self, kernel_size=9, in_channels=32):
+        super().__init__()
+        # Assuming 2 input channels after concatenation
+        self.cnn_nopath = nn.Sequential(
+            nn.Conv3d(in_channels=in_channels, out_channels=1, kernel_size=kernel_size, padding=kernel_size // 2),
+            nn.Sigmoid()
+        )
+        self.cnn = nn.Sequential(
+            nn.Conv3d(in_channels=2*in_channels, out_channels=1, kernel_size=kernel_size, padding=kernel_size // 2),
+            nn.Sigmoid()
+        )
+        self.cnn_emb = nn.Sequential(
+            nn.Conv3d(in_channels=in_channels, out_channels=in_channels, kernel_size=kernel_size, padding=kernel_size // 2),
+            nn.Sigmoid()
+        )
+        self.norm = nn.BatchNorm3d(1)
+
+    def forward(self, x, path_embedding):
+        # x and path_embedding: [B, W, H, L, 1]
+        if path_embedding is not None:
+            path_embedding = self.cnn_emb(path_embedding)
+            x = torch.cat([x, path_embedding], dim=1)  # Concatenate on channel axis
+            out = self.cnn(x)
+        else:
+            out = self.cnn_nopath(x)
+        # out = self.norm(out)
         return out
 
 
@@ -346,9 +320,11 @@ class ResidualMambaEncoder(nn.Module):
         input_channels = stem_channels
 
         stages = []
+        stages_path = []
         # The code `mamba_layers` is not valid Python syntax. It seems like it might be a placeholder
         # or a comment in the code.
         mamba_layers = []
+        path_layers = []
         for s in range(n_stages):
             stage = nn.Sequential(
                 BasicResBlock(
@@ -356,6 +332,35 @@ class ResidualMambaEncoder(nn.Module):
                     norm_op = norm_op,
                     norm_op_kwargs = norm_op_kwargs,
                     input_channels = input_channels,
+                    output_channels = features_per_stage[s],
+                    kernel_size = kernel_sizes[s],
+                    padding=self.conv_pad_sizes[s],
+                    stride=strides[s],
+                    use_1x1conv=True,
+                    nonlin = nonlin,
+                    nonlin_kwargs = nonlin_kwargs
+                ),
+                *[
+                    BasicBlockD(
+                        conv_op = conv_op,
+                        input_channels = features_per_stage[s],
+                        output_channels = features_per_stage[s],
+                        kernel_size = kernel_sizes[s],
+                        stride = 1,
+                        conv_bias = conv_bias,
+                        norm_op = norm_op,
+                        norm_op_kwargs = norm_op_kwargs,
+                        nonlin = nonlin,
+                        nonlin_kwargs = nonlin_kwargs,
+                    ) for _ in range(n_blocks_per_stage[s] - 1)
+                ]
+            )
+            stage_path = nn.Sequential(
+                BasicResBlock(
+                    conv_op = conv_op,
+                    norm_op = norm_op,
+                    norm_op_kwargs = norm_op_kwargs,
+                    input_channels = 1,
                     output_channels = features_per_stage[s],
                     kernel_size = kernel_sizes[s],
                     padding=self.conv_pad_sizes[s],
@@ -387,11 +392,18 @@ class ResidualMambaEncoder(nn.Module):
                 )
             )
 
+            path_layers.append(
+                PathLayer(kernel_size = 9, in_channels = features_per_stage[s])
+            )
+
             stages.append(stage)
+            stages_path.append(stage_path)
             input_channels = features_per_stage[s]
 
         self.mamba_layers = nn.ModuleList(mamba_layers)
         self.stages = nn.ModuleList(stages)
+        self.stages_path = nn.ModuleList(stages_path)
+        self.path_layers = nn.ModuleList(path_layers)
         self.output_channels = features_per_stage
         self.strides = [maybe_convert_scalar_to_list(conv_op, i) for i in strides]
         self.return_skips = return_skips
@@ -415,10 +427,16 @@ class ResidualMambaEncoder(nn.Module):
         if self.stem is not None:
             x = self.stem(x)
         ret = []
+
+        path_embedding = None
         for s in range(len(self.stages)):
             x = self.stages[s](x)
+            if path_embedding is not None:
+                path_embedding = self.stages_path[s](path_embedding)
             #print(f"STAGE {s} x.shape: {x.shape}")
-            x = self.mamba_layers[s](x) # ! MAMBA LAYER
+            #TO DO
+            path_embedding = self.path_layers[s](x, path_embedding)
+            x = self.mamba_layers[s](x, path_embedding)
             ret.append(x)
         if self.return_skips:
             return ret

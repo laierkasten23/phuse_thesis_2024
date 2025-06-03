@@ -179,7 +179,7 @@ dataset name. The datasets must be in nnU-Net format, see [here](dataset_format.
     Example tree structure:
     ```
     nnUNet_raw/Dataset001_NAME1
-    ├── dataset.json
+    ├── dataset_2.json
     ├── imagesTr
     │   ├── ...
     ├── imagesTs
@@ -187,7 +187,7 @@ dataset name. The datasets must be in nnU-Net format, see [here](dataset_format.
     └── labelsTr
         ├── ...
     nnUNet_raw/Dataset002_NAME2
-    ├── dataset.json
+    ├── dataset_2.json
     ├── imagesTr
     │   ├── ...
     ├── imagesTs

@@ -30,7 +30,7 @@ class DatasetFingerprintExtractor(object):
         self.dataset_name = dataset_name
         self.input_folder = join(nnUNet_raw, dataset_name)
         self.num_processes = num_processes
-        self.dataset_json = load_json(join(self.input_folder, 'dataset.json'))
+        self.dataset_json = load_json(join(self.input_folder, 'dataset_2.json'))
         self.dataset = get_filenames_of_train_images_and_targets(self.input_folder, self.dataset_json)
 
         # We don't want to use all foreground voxels because that can accumulate a lot of data (out of memory). It is

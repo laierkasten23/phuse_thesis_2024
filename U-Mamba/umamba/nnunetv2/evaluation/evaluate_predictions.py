@@ -220,7 +220,7 @@ def evaluate_folder_entry_point():
     parser.add_argument('gt_folder', type=str, help='folder with gt segmentations')
     parser.add_argument('pred_folder', type=str, help='folder with predicted segmentations')
     parser.add_argument('-djfile', type=str, required=True,
-                        help='dataset.json file')
+                        help='dataset_2.json file')
     parser.add_argument('-pfile', type=str, required=True,
                         help='plans.json file')
     parser.add_argument('-o', type=str, required=False, default=None,

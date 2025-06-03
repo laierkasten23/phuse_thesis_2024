@@ -264,7 +264,7 @@ def generate_json(args):
 
     # Set name of the json file
     if args.datasettype == 'NNUNETV2' or args.datasettype == 'UMAMBA':
-        json_filename="dataset.json"
+        json_filename="dataset_2.json"
     else:
         if args.mode in ['train', 'finetune']:
             json_filename="dataset_train_val.json"

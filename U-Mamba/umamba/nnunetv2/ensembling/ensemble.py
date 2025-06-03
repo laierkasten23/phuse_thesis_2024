@@ -56,17 +56,17 @@ def ensemble_folders(list_of_input_folders: List[str],
     multiple input/output formats so there isn't really a way around this.
 
     If plans and dataset json are not specified, we assume each of the folders has a corresponding plans.json
-    and/or dataset.json in it. These are usually copied into those folders by nnU-Net during prediction.
-    We just pick the dataset.json and plans.json from the first of the folders and we DONT check whether the 5
+    and/or dataset_2.json in it. These are usually copied into those folders by nnU-Net during prediction.
+    We just pick the dataset_2.json and plans.json from the first of the folders and we DONT check whether the 5
     folders contain the same plans etc! This can be a feature if results from different datasets are to be merged (only
-    works if label dict in dataset.json is the same between these datasets!!!)"""
+    works if label dict in dataset_2.json is the same between these datasets!!!)"""
     if dataset_json_file_or_dict is not None:
         if isinstance(dataset_json_file_or_dict, str):
             dataset_json = load_json(dataset_json_file_or_dict)
         else:
             dataset_json = dataset_json_file_or_dict
     else:
-        dataset_json = load_json(join(list_of_input_folders[0], 'dataset.json'))
+        dataset_json = load_json(join(list_of_input_folders[0], 'dataset_2.json'))
 
     if plans_json_file_or_dict is not None:
         if isinstance(plans_json_file_or_dict, str):
@@ -94,7 +94,7 @@ def ensemble_folders(list_of_input_folders: List[str],
     label_manager = plans_manager.get_label_manager(dataset_json)
 
     maybe_mkdir_p(output_folder)
-    shutil.copy(join(list_of_input_folders[0], 'dataset.json'), output_folder)
+    shutil.copy(join(list_of_input_folders[0], 'dataset_2.json'), output_folder)
 
     with multiprocessing.get_context("spawn").Pool(num_processes) as pool:
         num_preds = len(s)
@@ -133,7 +133,7 @@ def ensemble_crossvalidations(list_of_trained_model_folders: List[str],
     """
     Feature: different configurations can now have different splits
     """
-    dataset_json = load_json(join(list_of_trained_model_folders[0], 'dataset.json'))
+    dataset_json = load_json(join(list_of_trained_model_folders[0], 'dataset_2.json'))
     plans_manager = PlansManager(join(list_of_trained_model_folders[0], 'plans.json'))
 
     # first collect all unique filenames
@@ -203,4 +203,4 @@ def ensemble_crossvalidations(list_of_trained_model_folders: List[str],
         )
 
     shutil.copy(join(list_of_trained_model_folders[0], 'plans.json'), join(output_folder, 'plans.json'))
-    shutil.copy(join(list_of_trained_model_folders[0], 'dataset.json'), join(output_folder, 'dataset.json'))
+    shutil.copy(join(list_of_trained_model_folders[0], 'dataset_2.json'), join(output_folder, 'dataset_2.json'))

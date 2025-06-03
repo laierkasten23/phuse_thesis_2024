@@ -23,10 +23,10 @@ def accumulate_cv_results(trained_model_folder,
         shutil.rmtree(merged_output_folder)
     maybe_mkdir_p(merged_output_folder)
 
-    dataset_json = load_json(join(trained_model_folder, 'dataset.json'))
+    dataset_json = load_json(join(trained_model_folder, 'dataset_2.json'))
     plans_manager = PlansManager(join(trained_model_folder, 'plans.json'))
     rw = plans_manager.image_reader_writer_class()
-    shutil.copy(join(trained_model_folder, 'dataset.json'), join(merged_output_folder, 'dataset.json'))
+    shutil.copy(join(trained_model_folder, 'dataset_2.json'), join(merged_output_folder, 'dataset_2.json'))
     shutil.copy(join(trained_model_folder, 'plans.json'), join(merged_output_folder, 'plans.json'))
 
     did_we_copy_something = False

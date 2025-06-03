@@ -25,9 +25,9 @@ def convert(source_folder, target_dataset_name):
         shutil.copytree(join(source_folder, 'imagesVal'), join(nnUNet_raw, target_dataset_name, 'imagesVal'))
     if isdir(join(source_folder, 'labelsVal')):
         shutil.copytree(join(source_folder, 'labelsVal'), join(nnUNet_raw, target_dataset_name, 'labelsVal'))
-    shutil.copy(join(source_folder, 'dataset.json'), join(nnUNet_raw, target_dataset_name))
+    shutil.copy(join(source_folder, 'dataset_2.json'), join(nnUNet_raw, target_dataset_name))
 
-    dataset_json = load_json(join(nnUNet_raw, target_dataset_name, 'dataset.json'))
+    dataset_json = load_json(join(nnUNet_raw, target_dataset_name, 'dataset_2.json'))
     del dataset_json['tensorImageSize']
     del dataset_json['numTest']
     del dataset_json['training']
@@ -37,7 +37,7 @@ def convert(source_folder, target_dataset_name):
 
     dataset_json['labels'] = {j: int(i) for i, j in dataset_json['labels'].items()}
     dataset_json['file_ending'] = ".nii.gz"
-    save_json(dataset_json, join(nnUNet_raw, target_dataset_name, 'dataset.json'), sort_keys=False)
+    save_json(dataset_json, join(nnUNet_raw, target_dataset_name, 'dataset_2.json'), sort_keys=False)
 
 
 def convert_entry_point():

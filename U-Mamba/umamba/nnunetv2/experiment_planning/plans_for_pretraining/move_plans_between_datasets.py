@@ -45,7 +45,7 @@ def move_plans_between_datasets(
 
     # we need to change the reader writer class!
     target_raw_data_dir = join(nnUNet_raw, target_dataset_name)
-    target_dataset_json = load_json(join(target_raw_data_dir, 'dataset.json'))
+    target_dataset_json = load_json(join(target_raw_data_dir, 'dataset_2.json'))
 
     # we may need to change the reader/writer
     # pick any file from the source dataset

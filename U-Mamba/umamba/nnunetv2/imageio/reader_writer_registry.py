@@ -32,7 +32,7 @@ def determine_reader_writer_from_dataset_json(dataset_json_content: dict, exampl
             if verbose: print(f'Using {ret} reader/writer')
             return ret
         except RuntimeError:
-            if verbose: print(f'Warning: Unable to find ioclass specified in dataset.json: {ioclass_name}')
+            if verbose: print(f'Warning: Unable to find ioclass specified in dataset_2.json: {ioclass_name}')
             if verbose: print('Trying to automatically determine desired class')
     return determine_reader_writer_from_file_ending(dataset_json_content['file_ending'], example_file,
                                                     allow_nonmatching_filename, verbose)

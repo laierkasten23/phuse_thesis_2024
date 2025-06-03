@@ -80,7 +80,7 @@ def export_pretrained_model(dataset_name_or_id: Union[int, str], output_file: st
             source_file = join(trainer_output_dir, "dataset_fingerprint.json")
             zipf.write(source_file, os.path.relpath(source_file, nnUNet_results))
             # dataset
-            source_file = join(trainer_output_dir, "dataset.json")
+            source_file = join(trainer_output_dir, "dataset_2.json")
             zipf.write(source_file, os.path.relpath(source_file, nnUNet_results))
 
         ensemble_dir = join(nnUNet_results, dataset_name, 'ensembles')

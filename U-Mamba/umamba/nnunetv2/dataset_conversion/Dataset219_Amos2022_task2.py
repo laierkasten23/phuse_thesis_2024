@@ -22,7 +22,7 @@ def convert_amos_task2(amos_base_dir: str, nnunet_dataset_id: int = 219):
     maybe_mkdir_p(imagests)
     maybe_mkdir_p(labelstr)
 
-    dataset_json_source = load_json(join(amos_base_dir, 'dataset.json'))
+    dataset_json_source = load_json(join(amos_base_dir, 'dataset_2.json'))
 
     training_identifiers = [i['image'].split('/')[-1][:-7] for i in dataset_json_source['training']]
     for tr in training_identifiers:

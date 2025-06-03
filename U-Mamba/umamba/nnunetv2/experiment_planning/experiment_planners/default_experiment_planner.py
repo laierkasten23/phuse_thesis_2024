@@ -36,7 +36,7 @@ class ExperimentPlanner(object):
         self.suppress_transpose = suppress_transpose
         self.raw_dataset_folder = join(nnUNet_raw, self.dataset_name)
         preprocessed_folder = join(nnUNet_preprocessed, self.dataset_name)
-        self.dataset_json = load_json(join(self.raw_dataset_folder, 'dataset.json'))
+        self.dataset_json = load_json(join(self.raw_dataset_folder, 'dataset_2.json'))
         self.dataset = get_filenames_of_train_images_and_targets(self.raw_dataset_folder, self.dataset_json)
 
         # load dataset fingerprint
@@ -198,7 +198,7 @@ class ExperimentPlanner(object):
 
     def determine_normalization_scheme_and_whether_mask_is_used_for_norm(self) -> Tuple[List[str], List[bool]]:
         if 'channel_names' not in self.dataset_json.keys():
-            print('WARNING: "modalities" should be renamed to "channel_names" in dataset.json. This will be '
+            print('WARNING: "modalities" should be renamed to "channel_names" in dataset_2.json. This will be '
                   'enforced soon!')
         modalities = self.dataset_json['channel_names'] if 'channel_names' in self.dataset_json.keys() else \
             self.dataset_json['modality']
@@ -458,8 +458,8 @@ class ExperimentPlanner(object):
 
         # instead of writing all that into the plans we just copy the original file. More files, but less crowded
         # per file.
-        shutil.copy(join(self.raw_dataset_folder, 'dataset.json'),
-                    join(nnUNet_preprocessed, self.dataset_name, 'dataset.json'))
+        shutil.copy(join(self.raw_dataset_folder, 'dataset_2.json'),
+                    join(nnUNet_preprocessed, self.dataset_name, 'dataset_2.json'))
 
         # json is stupid and I hate it... "Object of type int64 is not JSON serializable" -> my ass
         plans = {

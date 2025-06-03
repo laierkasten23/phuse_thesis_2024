@@ -16,15 +16,15 @@ without further explanations. These notes also include new features):
     - (done) data identifier
     - num conv per stage?
     - (done) use mask for norm
-    - [NO. Handled by LabelManager & dataset.json] num segmentation outputs
-    - [NO. Handled by LabelManager & dataset.json] ignore class
-    - [NO. Handled by LabelManager & dataset.json] list of regions or classes
-    - [NO. Handled by LabelManager & dataset.json] regions class order, if applicable
+    - [NO. Handled by LabelManager & dataset_2.json] num segmentation outputs
+    - [NO. Handled by LabelManager & dataset_2.json] ignore class
+    - [NO. Handled by LabelManager & dataset_2.json] list of regions or classes
+    - [NO. Handled by LabelManager & dataset_2.json] regions class order, if applicable
     - (done) resampling function to be used
     - (done) the image reader writer class that should be used
 
 
-dataset.json
+dataset_2.json
 mandatory:
 - numTraining
 - labels (value 'ignore' has special meaning. Cannot have more than one ignore_label)

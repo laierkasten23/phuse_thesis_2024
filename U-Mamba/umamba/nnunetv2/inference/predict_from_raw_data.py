@@ -74,7 +74,7 @@ class nnUNetPredictor(object):
         if use_folds is None:
             use_folds = nnUNetPredictor.auto_detect_available_folds(model_training_output_dir, checkpoint_name)
 
-        dataset_json = load_json(join(model_training_output_dir, 'dataset.json'))
+        dataset_json = load_json(join(model_training_output_dir, 'dataset_2.json'))
         plans = load_json(join(model_training_output_dir, 'plans.json'))
         plans_manager = PlansManager(plans)
 
@@ -242,7 +242,7 @@ class nnUNetPredictor(object):
             save_json(my_init_kwargs, join(output_folder, 'predict_from_raw_data_args.json'))
 
             # we need these two if we want to do things with the predictions like for example apply postprocessing
-            save_json(self.dataset_json, join(output_folder, 'dataset.json'), sort_keys=False)
+            save_json(self.dataset_json, join(output_folder, 'dataset_2.json'), sort_keys=False)
             save_json(self.plans_manager.plans, join(output_folder, 'plans.json'), sort_keys=False)
         #######################
 

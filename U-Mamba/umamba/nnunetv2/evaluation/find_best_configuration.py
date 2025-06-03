@@ -119,7 +119,7 @@ def find_best_configuration(dataset_name_or_id,
 
                 # evaluate ensembled predictions
                 plans_manager = PlansManager(join(output_folder_1, 'plans.json'))
-                dataset_json = load_json(join(output_folder_1, 'dataset.json'))
+                dataset_json = load_json(join(output_folder_1, 'dataset_2.json'))
                 label_manager = plans_manager.get_label_manager(dataset_json)
                 rw = plans_manager.image_reader_writer_class()
 
@@ -155,7 +155,7 @@ def find_best_configuration(dataset_name_or_id,
     print('***Determining postprocessing for best model/ensemble***')
     determine_postprocessing(all_results[best_key]['source'], join(nnUNet_preprocessed, dataset_name, 'gt_segmentations'),
                              plans_file_or_dict=join(all_results[best_key]['source'], 'plans.json'),
-                             dataset_json_file_or_dict=join(all_results[best_key]['source'], 'dataset.json'),
+                             dataset_json_file_or_dict=join(all_results[best_key]['source'], 'dataset_2.json'),
                              num_processes=num_processes, keep_postprocessed_files=True)
 
     # in addition to just reading the console output (how it was previously) we should return the information

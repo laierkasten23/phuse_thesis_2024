@@ -24,9 +24,9 @@ if __name__ == '__main__':
         dataset[k]['label'] = os.path.relpath(dataset[k]['label'], target_dataset_dir)
         dataset[k]['images'] = [os.path.relpath(i, target_dataset_dir) for i in dataset[k]['images']]
 
-    # load old dataset.json
-    dataset_json = load_json(join(nnUNet_raw, source_dataset, 'dataset.json'))
+    # load old dataset_2.json
+    dataset_json = load_json(join(nnUNet_raw, source_dataset, 'dataset_2.json'))
     dataset_json['dataset'] = dataset
 
     # save
-    save_json(dataset_json, join(target_dataset_dir, 'dataset.json'), sort_keys=False)
+    save_json(dataset_json, join(target_dataset_dir, 'dataset_2.json'), sort_keys=False)

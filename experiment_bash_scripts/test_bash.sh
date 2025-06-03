@@ -5,8 +5,8 @@ INPUT_FOLDER="$BASE_DATA_DIR/$datasetname/imagesTs"
 # X nnUNetTrainerConvexHullUMambaEnc__nnUNetPlans_conv_Enc_yx_diag__3d_fullres
 # nnUNetTrainerUMambaEnc__nnUNetPlans_enc_z_scan__3d_fullres
 # nnUNetTrainerConvexHullUMambaEnc__nnUNetPlans_conv_z_32__3d_fullres
-OUTPUT_FOLDER="/home/studenti/lia/lia_masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_raw/nnUNetTrainerConvexHullUMambaEnc_yx_diag"
-OUTPUT_FOLDER_PP="/home/studenti/lia/lia_masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_pp/nnUNetTrainerConvexHullUMambaEnc_yx_diag"
+OUTPUT_FOLDER="/home/studenti/agnelli/projects/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_raw/nnUNetTrainerConvexHullUMambaEnc_yx_diag"
+OUTPUT_FOLDER_PP="//home/studenti/agnelli/projects/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_pp/nnUNetTrainerConvexHullUMambaEnc_yx_diag"
 
 mkdir -p $OUTPUT_FOLDER
 mkdir -p $OUTPUT_FOLDER_PP

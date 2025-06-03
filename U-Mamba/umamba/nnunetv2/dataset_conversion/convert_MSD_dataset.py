@@ -49,8 +49,8 @@ def convert_msd_dataset(source_folder: str, overwrite_target_id: Optional[int] =
     assert isdir(labelsTr), f"labelsTr subfolder missing in source folder"
     assert isdir(imagesTs), f"imagesTs subfolder missing in source folder"
     assert isdir(imagesTr), f"imagesTr subfolder missing in source folder"
-    dataset_json = join(source_folder, 'dataset.json')
-    assert isfile(dataset_json), f"dataset.json missing in source_folder"
+    dataset_json = join(source_folder, 'dataset_2.json')
+    assert isfile(dataset_json), f"dataset_2.json missing in source_folder"
 
     # infer source dataset id and name
     task, dataset_name = os.path.basename(source_folder).split('_')
@@ -111,7 +111,7 @@ def convert_msd_dataset(source_folder: str, overwrite_target_id: Optional[int] =
     del dataset_json["modality"]
     del dataset_json["training"]
     del dataset_json["test"]
-    save_json(dataset_json, join(nnUNet_raw, target_dataset_name, 'dataset.json'), sort_keys=False)
+    save_json(dataset_json, join(nnUNet_raw, target_dataset_name, 'dataset_2.json'), sort_keys=False)
 
 
 def entry_point():

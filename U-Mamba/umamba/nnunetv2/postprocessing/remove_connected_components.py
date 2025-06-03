@@ -77,7 +77,7 @@ def determine_postprocessing(folder_predictions: str,
     plans_manager = PlansManager(plans_file_or_dict)
 
     if dataset_json_file_or_dict is None:
-        expected_dataset_json_file = join(folder_predictions, 'dataset.json')
+        expected_dataset_json_file = join(folder_predictions, 'dataset_2.json')
         if not isfile(expected_dataset_json_file):
             raise RuntimeError(
                 f"Expected plans file missing: {expected_dataset_json_file}. The plans files should have been "
@@ -170,7 +170,7 @@ def determine_postprocessing(folder_predictions: str,
         # region-based predictions and regions can overlap, causing interactions
         # in principle the order with which the postprocessing is applied to the regions matter as well and should be
         # investigated, but due to some things that I am too lazy to explain right now it's going to be alright (I think)
-        # to stick to the order in which they are declared in dataset.json (if you want to think about it then think about
+        # to stick to the order in which they are declared in dataset_2.json (if you want to think about it then think about
         # region_class_order)
         # 2023_02_06: I hate myself for the comment above. Thanks past me
         if len(labels_or_regions) > 1:
@@ -266,10 +266,10 @@ def apply_postprocessing_to_folder(input_folder: str,
     plans_manager = PlansManager(plans_file_or_dict)
 
     if dataset_json_file_or_dict is None:
-        expected_dataset_json_file = join(input_folder, 'dataset.json')
+        expected_dataset_json_file = join(input_folder, 'dataset_2.json')
         if not isfile(expected_dataset_json_file):
             raise RuntimeError(
-                f"Expected plans file missing: {expected_dataset_json_file}. The dataset.json should have been "
+                f"Expected plans file missing: {expected_dataset_json_file}. The dataset_2.json should have been "
                 f"copied while running nnUNetv2_predict/nnUNetv2_ensemble. Sadge.")
         dataset_json_file_or_dict = load_json(expected_dataset_json_file)
 
@@ -303,8 +303,8 @@ def entry_point_determine_postprocessing_folder():
                         help="plans file to use. If not specified we will look for the plans.json file in the "
                              "input folder (input_folder/plans.json)")
     parser.add_argument('-dataset_json', type=str, required=False, default=None,
-                        help="dataset.json file to use. If not specified we will look for the dataset.json file in the "
-                             "input folder (input_folder/dataset.json)")
+                        help="dataset_2.json file to use. If not specified we will look for the dataset_2.json file in the "
+                             "input folder (input_folder/dataset_2.json)")
     parser.add_argument('-np', type=int, required=False, default=default_num_processes,
                         help=f"number of processes to use. Default: {default_num_processes}")
     parser.add_argument('--remove_postprocessed', action='store_true', required=False,
@@ -326,8 +326,8 @@ def entry_point_apply_postprocessing():
                         help="plans file to use. If not specified we will look for the plans.json file in the "
                              "input folder (input_folder/plans.json)")
     parser.add_argument('-dataset_json', type=str, required=False, default=None,
-                        help="dataset.json file to use. If not specified we will look for the dataset.json file in the "
-                             "input folder (input_folder/dataset.json)")
+                        help="dataset_2.json file to use. If not specified we will look for the dataset_2.json file in the "
+                             "input folder (input_folder/dataset_2.json)")
     args = parser.parse_args()
     pp_fns, pp_fn_kwargs = load_pickle(args.pp_pkl_file)
     apply_postprocessing_to_folder(args.i, args.o, pp_fns, pp_fn_kwargs, args.plans_json, args.dataset_json, args.np)
@@ -337,7 +337,7 @@ if __name__ == '__main__':
     trained_model_folder = '/home/fabian/results/nnUNet_remake/Dataset004_Hippocampus/nnUNetTrainer__nnUNetPlans__3d_fullres'
     labelstr = join(nnUNet_raw, 'Dataset004_Hippocampus', 'labelsTr')
     plans_manager = PlansManager(join(trained_model_folder, 'plans.json'))
-    dataset_json = load_json(join(trained_model_folder, 'dataset.json'))
+    dataset_json = load_json(join(trained_model_folder, 'dataset_2.json'))
     folds = (0, 1, 2, 3, 4)
     label_manager = plans_manager.get_label_manager(dataset_json)
 

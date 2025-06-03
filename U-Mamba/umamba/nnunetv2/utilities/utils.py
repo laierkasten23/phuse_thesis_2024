@@ -36,7 +36,7 @@ def get_identifiers_from_splitted_dataset_folder(folder: str, file_ending: str):
 def create_lists_from_splitted_dataset_folder(folder: str, file_ending: str, identifiers: List[str] = None) -> List[
     List[str]]:
     """
-    does not rely on dataset.json
+    does not rely on dataset_2.json
     """
     if identifiers is None:
         identifiers = get_identifiers_from_splitted_dataset_folder(folder, file_ending)
@@ -50,7 +50,7 @@ def create_lists_from_splitted_dataset_folder(folder: str, file_ending: str, ide
 
 def get_filenames_of_train_images_and_targets(raw_dataset_folder: str, dataset_json: dict = None):
     if dataset_json is None:
-        dataset_json = load_json(join(raw_dataset_folder, 'dataset.json'))
+        dataset_json = load_json(join(raw_dataset_folder, 'dataset_2.json'))
 
     if 'dataset' in dataset_json.keys():
         dataset = dataset_json['dataset']

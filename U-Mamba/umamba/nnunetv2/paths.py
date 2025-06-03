@@ -28,7 +28,7 @@ data/
 │   │   │   ├── FLARE22_Tr_0001.nii.gz
 │   │   │   ├── FLARE22_Tr_0002.nii.gz
 │   │   │   ├── ...
-│   │   ├── dataset.json
+│   │   ├── dataset_2.json
 │   ├── Dataset702_AbdomenMR/
 │   │   ├── imagesTr
 │   │   │   ├── amos_0507_0000.nii.gz
@@ -38,7 +38,7 @@ data/
 │   │   │   ├── amos_0507.nii.gz
 │   │   │   ├── amos_0508.nii.gz
 │   │   │   ├── ...
-│   │   ├── dataset.json
+│   │   ├── dataset_2.json
 │   ├── ...
 """
 base = join(os.sep.join(__file__.split(os.sep)[:-3]), 'data') 

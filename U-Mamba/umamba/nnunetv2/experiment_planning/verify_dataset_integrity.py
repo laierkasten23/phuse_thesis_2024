@@ -118,15 +118,15 @@ def check_cases(image_files: List[str], label_file: str, expected_num_channels: 
 
 def verify_dataset_integrity(folder: str, num_processes: int = 8) -> None:
     """
-    folder needs the imagesTr, imagesTs and labelsTr subfolders. There also needs to be a dataset.json
+    folder needs the imagesTr, imagesTs and labelsTr subfolders. There also needs to be a dataset_2.json
     checks if the expected number of training cases and labels are present
     for each case, if possible, checks whether the pixel grids are aligned
     checks whether the labels really only contain values they should
     :param folder:
     :return:
     """
-    assert isfile(join(folder, "dataset.json")), f"There needs to be a dataset.json file in folder, folder={folder}"
-    dataset_json = load_json(join(folder, "dataset.json"))
+    assert isfile(join(folder, "dataset_2.json")), f"There needs to be a dataset_2.json file in folder, folder={folder}"
+    dataset_json = load_json(join(folder, "dataset_2.json"))
 
     if not 'dataset' in dataset_json.keys():
         assert isdir(join(folder, "imagesTr")), f"There needs to be a imagesTr subfolder in folder, folder={folder}"
@@ -135,7 +135,7 @@ def verify_dataset_integrity(folder: str, num_processes: int = 8) -> None:
     # make sure all required keys are there
     dataset_keys = list(dataset_json.keys())
     required_keys = ['labels', "channel_names", "numTraining", "file_ending"]
-    assert all([i in dataset_keys for i in required_keys]), 'not all required keys are present in dataset.json.' \
+    assert all([i in dataset_keys for i in required_keys]), 'not all required keys are present in dataset_2.json.' \
                                                             '\n\nRequired: \n%s\n\nPresent: \n%s\n\nMissing: ' \
                                                             '\n%s\n\nUnused by nnU-Net:\n%s' % \
                                                             (str(required_keys),
@@ -173,7 +173,7 @@ def verify_dataset_integrity(folder: str, num_processes: int = 8) -> None:
                 ok = False
         if not ok:
             raise FileNotFoundError(f"Some expected files were missing. Make sure you are properly referencing them "
-                                    f"in the dataset.json. Or use imagesTr & labelsTr folders!\nMissing images:"
+                                    f"in the dataset_2.json. Or use imagesTr & labelsTr folders!\nMissing images:"
                                     f"\n{missing_images}\n\nMissing labels:\n{missing_labels}")
     else:
         # old code that uses imagestr and labelstr folders

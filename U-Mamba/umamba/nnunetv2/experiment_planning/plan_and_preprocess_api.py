@@ -119,7 +119,7 @@ def preprocess_dataset(dataset_id: int,
     # longer there (useful for compute cluster where only the preprocessed data is available)
     from distutils.file_util import copy_file
     maybe_mkdir_p(join(nnUNet_preprocessed, dataset_name, 'gt_segmentations'))
-    dataset_json = load_json(join(nnUNet_raw, dataset_name, 'dataset.json'))
+    dataset_json = load_json(join(nnUNet_raw, dataset_name, 'dataset_2.json'))
     dataset = get_filenames_of_train_images_and_targets(join(nnUNet_raw, dataset_name), dataset_json)
     # only copy files that are newer than the ones already present
     for k in dataset:

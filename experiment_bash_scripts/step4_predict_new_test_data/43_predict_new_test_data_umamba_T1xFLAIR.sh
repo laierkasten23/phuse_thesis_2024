@@ -4,13 +4,13 @@
 BASE_DATA_DIR="/var/datasets/LIA/Umamba_data/nnUNet_raw"
 datasetname="Dataset733_ChP_preanalysis_SM01_T1xFLAIR_sym_UMAMBA" 
 datasetname="Dataset433_ChoroidPlexus_T1xFLAIR_sym_UMAMBA" 
-BASE_PRED_DIR="/home/studenti/lia/lia_masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions"
+BASE_PRED_DIR="/home/studenti/agnelli/projects/phuse_thesis_2024/thesis_experiments/umamba_predictions"
 
 # 1. Scp the new test data to the server (from local to server)
 # scp -r /Users/liaschmid/Documents/Uni_Heidelberg/7_Semester_Thesis/Lia_SM_2 lia@hpc.phuselab.di.unimi.it:/var/datasets/LIA
 
 # 2. Anonymize the new test data
-python3 /home/studenti/lia/lia_masterthesis/phuse_thesis_2024/Code_data_preprocessing/step0_anonymize_dataset.py --path '/var/datasets/LIA/Lia_SM_2' --new_folder_name 'ANON_Lia_SM_2'
+python3 /home/studenti/agnelli/projects/phuse_thesis_2024/Code_data_preprocessing/step0_anonymize_dataset.py --path '/var/datasets/LIA/Lia_SM_2' --new_folder_name 'ANON_Lia_SM_2'
     
 # 3. Convert the new test data to nnUNet format
 # see script phuse_thesis_2024/Code_data_preprocessing/step1_1_dataset_creator_symbolic.py, e.g. 

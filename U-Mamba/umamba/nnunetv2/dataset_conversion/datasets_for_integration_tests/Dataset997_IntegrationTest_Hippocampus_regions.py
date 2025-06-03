@@ -27,11 +27,11 @@ if __name__ == '__main__':
     shutil.copytree(join(nnUNet_raw, source_dataset), join(nnUNet_raw, dataset_name))
 
     # additionally optimize entire hippocampus region, remove Posterior
-    dj = load_json(join(nnUNet_raw, dataset_name, 'dataset.json'))
+    dj = load_json(join(nnUNet_raw, dataset_name, 'dataset_2.json'))
     dj['labels'] = {
         'background': 0,
         'hippocampus': (1, 2),
         'anterior': 1
     }
     dj['regions_class_order'] = (2, 1)
-    save_json(dj, join(nnUNet_raw, dataset_name, 'dataset.json'), sort_keys=False)
+    save_json(dj, join(nnUNet_raw, dataset_name, 'dataset_2.json'), sort_keys=False)

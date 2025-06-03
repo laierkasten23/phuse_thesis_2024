@@ -7,9 +7,9 @@ BASE_DATA_DIR="/var/datasets/LIA/Umamba_data/nnUNet_raw"
 datasetname="Dataset433_ChoroidPlexus_T1xFLAIR_sym_UMAMBA" 
 INPUT_FOLDER="$BASE_DATA_DIR/$datasetname/imagesTs"
 OUTPUT_FOLDER="/home/linuxlia/Lia_Masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_raw"
-OUTPUT_FOLDER="/home/studenti/lia/lia_masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_raw"
+OUTPUT_FOLDER="/home/studenti/agnelli/projects/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_raw"
 OUTPUT_FOLDER_PP="/home/linuxlia/Lia_Masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_pp"
-OUTPUT_FOLDER_PP="/home/studenti/lia/lia_masterthesis/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_pp"
+OUTPUT_FOLDER_PP="/home/studenti/agnelli/projects/phuse_thesis_2024/thesis_experiments/umamba_predictions/working_directory_T1xFLAIR/pred_pp"
 # Preprocessing
 nnUNetv2_plan_and_preprocess -d 433 -c 3d_fullres --verify_dataset_integrity
 

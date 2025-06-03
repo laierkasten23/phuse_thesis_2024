@@ -212,7 +212,7 @@ class DefaultPreprocessor(object):
         if self.verbose:
             print(configuration_manager)
 
-        dataset_json_file = join(nnUNet_preprocessed, dataset_name, 'dataset.json')
+        dataset_json_file = join(nnUNet_preprocessed, dataset_name, 'dataset_2.json')
         dataset_json = load_json(dataset_json_file)
 
         output_directory = join(nnUNet_preprocessed, dataset_name, configuration_manager.data_identifier)
@@ -267,7 +267,7 @@ class DefaultPreprocessor(object):
 def example_test_case_preprocessing():
     # (paths to files may need adaptations)
     plans_file = '/home/isensee/drives/gpu_data/nnUNet_preprocessed/Dataset219_AMOS2022_postChallenge_task2/nnUNetPlans.json'
-    dataset_json_file = '/home/isensee/drives/gpu_data/nnUNet_preprocessed/Dataset219_AMOS2022_postChallenge_task2/dataset.json'
+    dataset_json_file = '/home/isensee/drives/gpu_data/nnUNet_preprocessed/Dataset219_AMOS2022_postChallenge_task2/dataset_2.json'
     input_images = ['/home/isensee/drives/e132-rohdaten/nnUNetv2/Dataset219_AMOS2022_postChallenge_task2/imagesTr/amos_0600_0000.nii.gz', ]  # if you only have one channel, you still need a list: ['case000_0000.nii.gz']
 
     configuration = '3d_fullres'
